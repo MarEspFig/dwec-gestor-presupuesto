@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("actualizarpresupuesto").addEventListener("click", actualizarPresupuestoWeb);
   document.getElementById("anyadirgasto").addEventListener("click", nuevoGastoWeb);
   document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
+  document.getElementById('formulario-filtrado').addEventListener("submit", filtrarGastosWeb);
 });
 
 export const mostrarDatoEnId = (idElemento, valor) => {
@@ -168,6 +169,34 @@ const nuevoGastoWebFormulario = () => {
   formTemplate.querySelector("button.cancelar").addEventListener("click", cancelHandler);
 
   document.getElementById("controlesprincipales").append(templateFormNode);
+}
+
+const filtrarGastosWeb = (event) => {
+  event.preventDefault();
+  let currentTargetElements = event.currentTarget.elements;
+
+  let formData = {
+    descripcionContiene: currentTargetElements["formulario-filtrado-descripcion"].value || undefined,
+    valorMinimo: currentTargetElements["formulario-filtrado-valor-minimo"].value || undefined,
+    valorMaximo: currentTargetElements["formulario-filtrado-valor-maximo"].value || undefined,
+    fechaDesde: currentTargetElements["formulario-filtrado-fecha-desde"].value || undefined,
+    fechaHasta: currentTargetElements["formulario-filtrado-fecha-hasta"].value || undefined,
+    etiquetasTiene: currentTargetElements["formulario-filtrado-etiquetas-tiene"].value || undefined
+  }
+
+  for (let key in formData) {
+    if (formData[key] === undefined) delete formData[key];
+  }
+
+  if (formData.etiquetasTiene) {
+    formData.etiquetasTiene = gp.transformarListadoEtiquetas(formData.etiquetasTiene);
+  }
+
+  document.getElementById("listado-gastos-completo").innerHTML = "";
+
+  gp.filtrarGastos(formData).forEach(gasto => {
+    mostrarGastoWeb("listado-gastos-completo", gasto);
+  });
 }
 
 function EditarHandle() {
