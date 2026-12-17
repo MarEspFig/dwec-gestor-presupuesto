@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
   document.getElementById('formulario-filtrado').addEventListener("submit", filtrarGastosWeb);
   document.getElementById('guardar-gastos').addEventListener("click", guardarGastosWeb);
+  document.getElementById('cargar-gastos').addEventListener("click", cargarGastosWeb);
 });
 
 export const mostrarDatoEnId = (idElemento, valor) => {
@@ -201,6 +202,12 @@ const filtrarGastosWeb = (event) => {
 }
 
 const guardarGastosWeb = () => localStorage.setItem("GestorGastosDWEC", JSON.stringify(gp.listarGastos()));
+const cargarGastosWeb = () => {
+  let gastos = JSON.parse(localStorage.getItem("GestorGastosDWEC"));
+
+  gastos ? gp.cargarGastos(gastos) : gp.cargarGastos([]);
+  repintar();
+}
 
 function EditarHandle() {
   this.handleEvent = () => {
